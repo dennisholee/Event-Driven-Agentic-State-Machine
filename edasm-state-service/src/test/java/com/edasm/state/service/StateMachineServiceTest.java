@@ -2,9 +2,11 @@ package com.edasm.state.service;
 
 import com.edasm.common.exception.InvalidStateTransitionException;
 import com.edasm.common.model.CanonicalEventEnvelope;
+import com.edasm.state.config.EdasmTopicsProperties;
 import com.edasm.state.model.SessionState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.kafka.core.KafkaTemplate;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -15,9 +17,16 @@ class StateMachineServiceTest {
 
     private StateMachineService stateMachineService;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
-        stateMachineService = new StateMachineService();
+        KafkaTemplate<String, Object> kafkaTemplate = (KafkaTemplate<String, Object>)
+                org.mockito.Mockito.mock(KafkaTemplate.class);
+        EdasmTopicsProperties topicsProps = new EdasmTopicsProperties();
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        names.put("state-transitions", "edasm.state.transitions");
+        topicsProps.setNames(names);
+        stateMachineService = new StateMachineService(kafkaTemplate, topicsProps);
     }
 
     @Test

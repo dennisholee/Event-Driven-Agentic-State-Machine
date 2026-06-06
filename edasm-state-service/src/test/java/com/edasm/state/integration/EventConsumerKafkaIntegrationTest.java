@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
@@ -68,8 +69,14 @@ class EventConsumerKafkaIntegrationTest {
                     .all().get(10, TimeUnit.SECONDS);
         }
 
-        // Set up real service instances
-        stateMachineService = new StateMachineService();
+        // Set up real service instances with mock KafkaTemplate
+        @SuppressWarnings("unchecked")
+        KafkaTemplate<String, Object> mockKafkaTemplate = org.mockito.Mockito.mock(KafkaTemplate.class);
+        EdasmTopicsProperties topicsProps = new EdasmTopicsProperties();
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        names.put("state-transitions", "edasm.state.transitions");
+        topicsProps.setNames(names);
+        stateMachineService = new StateMachineService(mockKafkaTemplate, topicsProps);
         EventConsumerService consumerService = new EventConsumerService(stateMachineService);
 
         // Configure listener container manually with Testcontainers bootstrap servers
