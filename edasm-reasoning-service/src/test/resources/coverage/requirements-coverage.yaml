@@ -1,0 +1,48 @@
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldMaintainMonotonicVersion
+  testType: unit
+  tags: [state, versioning]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldTransitionThroughValidStates
+  testType: unit
+  tags: [state, transition]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectStaleVersion
+  testType: unit
+  tags: [state, concurrency]
+- requirementId: FR-007
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectInvalidTransition
+  testType: unit
+  tags: [state, validation]
+- requirementId: FR-007
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectInitialStateOtherThanReceived
+  testType: unit
+  tags: [state, validation]
+- requirementId: FR-008
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldProcessFullEventFlow
+  testType: unit
+  tags: [state, event-flow]
+- requirementId: FR-008
+  acceptanceCriteriaId: AC-003.1
+  testClass: EventConsumerKafkaIntegrationTest
+  testMethod: shouldConsumeEventAndTransitionState
+  testType: integration
+  tags: [state, kafka, integration]
+- requirementId: FR-023
+  acceptanceCriteriaId: AC-008.1
+  testClass: DlqReplayService
+  testMethod: replayEvent
+  testType: unit
+  tags: [state, dlq, replay]

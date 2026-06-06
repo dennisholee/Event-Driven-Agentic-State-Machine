@@ -1,0 +1,214 @@
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldMaintainMonotonicVersion
+  testType: unit
+  tags: [state, versioning]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldTransitionThroughValidStates
+  testType: unit
+  tags: [state, transition]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectStaleVersion
+  testType: unit
+  tags: [state, concurrency]
+- requirementId: FR-007
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectInvalidTransition
+  testType: unit
+  tags: [state, validation]
+- requirementId: FR-007
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectInitialStateOtherThanReceived
+  testType: unit
+  tags: [state, validation]
+- requirementId: FR-008
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldProcessFullEventFlow
+  testType: unit
+  tags: [state, event-flow]
+- requirementId: FR-008
+  acceptanceCriteriaId: AC-003.1
+  testClass: EventConsumerKafkaIntegrationTest
+  testMethod: shouldConsumeEventAndTransitionState
+  testType: integration
+  tags: [state, kafka, integration]
+- requirementId: FR-023
+  acceptanceCriteriaId: AC-008.1
+  testClass: DlqReplayService
+  testMethod: replayEvent
+  testType: unit
+  tags: [state, dlq, replay]
+</content>
+
+<write_to_file>
+<path>edasm-action-service/src/test/resources/coverage/requirements-coverage.yaml</path>
+<content>- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ActionExecutionServiceTest
+  testMethod: executeAction
+  testType: unit
+  tags: [action, execution]
+- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ActionExecutionServiceTest
+  testMethod: shouldGetActionResult
+  testType: unit
+  tags: [action, execution, result]
+- requirementId: FR-019
+  acceptanceCriteriaId: AC-007.2
+  testClass: ActionExecutionWorkflowImpl
+  testMethod: executeAction
+  testType: unit
+  tags: [action, workflow, compensation]
+- requirementId: FR-020
+  acceptanceCriteriaId: AC-007.1
+  testClass: ActionActivitiesImpl
+  testMethod: performAction
+  testType: unit
+  tags: [action, idempotency]
+</content>
+
+<write_to_file>
+<path>edasm-memory-service/src/test/resources/coverage/requirements-coverage.yaml</path>
+<content>- requirementId: FR-009
+  acceptanceCriteriaId: AC-004.1
+  testClass: WorkingMemoryServiceTest
+  testMethod: shouldStoreAndRetrieveItem
+  testType: unit
+  tags: [memory, working]
+- requirementId: FR-009
+  acceptanceCriteriaId: AC-004.1
+  testClass: WorkingMemoryServiceTest
+  testMethod: shouldListItemsBySession
+  testType: unit
+  tags: [memory, working]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldAppendAndRetrieveRecords
+  testType: unit
+  tags: [memory, episodic]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldAutoIncrementSequenceNumber
+  testType: unit
+  tags: [memory, episodic, append-only]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldQueryByTimeRange
+  testType: unit
+  tags: [memory, episodic, query]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: JdbcEpisodicMemoryServiceIntegrationTest
+  testMethod: shouldPersistAndRetrieveRecords
+  testType: integration
+  tags: [memory, episodic, postgres]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: SemanticMemoryServiceTest
+  testMethod: shouldIndexAndSearchItems
+  testType: unit
+  tags: [memory, semantic]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: SemanticMemoryServiceTest
+  testMethod: shouldFilterByMetadata
+  testType: unit
+  tags: [memory, semantic, filter]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: JdbcSemanticMemoryServiceIntegrationTest
+  testMethod: shouldStoreAndFindBySimilarity
+  testType: integration
+  tags: [memory, semantic, pgvector]
+- requirementId: FR-015
+  acceptanceCriteriaId: AC-006.1
+  testClass: SummarizationService
+  testMethod: onSummarizationRequest
+  testType: unit
+  tags: [memory, summarization]
+- requirementId: FR-016
+  acceptanceCriteriaId: AC-006.2
+  testClass: ReflectionService
+  testMethod: onReflectionRequest
+  testType: unit
+  tags: [memory, reflection]
+</content>
+
+<write_to_file>
+<path>edasm-context-service/src/test/resources/coverage/requirements-coverage.yaml</path>
+<content>- requirementId: FR-012
+  acceptanceCriteriaId: AC-005.1
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldAssembleContextWithinTokenBudget
+  testType: unit
+  tags: [context, budget]
+- requirementId: FR-012
+  acceptanceCriteriaId: AC-005.1
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldNeverExceedTokenBudget
+  testType: unit
+  tags: [context, budget]
+- requirementId: FR-013
+  acceptanceCriteriaId: AC-005.1
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldAssembleContextWithinTokenBudget
+  testType: unit
+  tags: [context, token-budget]
+- requirementId: FR-014
+  acceptanceCriteriaId: AC-005.2
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldBeDeterministicForSameInput
+  testType: unit
+  tags: [context, deterministic]
+</content>
+
+<write_to_file>
+<path>edasm-reasoning-service/src/test/resources/coverage/requirements-coverage.yaml</path>
+<content>- requirementId: FR-002
+  acceptanceCriteriaId: AC-001.1
+  testClass: ReasoningOrchestratorServiceTest
+  testMethod: testReasonWithSimulatedProvider
+  testType: unit
+  tags: [reasoning, provider]
+- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ReasoningOrchestratorServiceTest
+  testMethod: testReasonEmitsActionCommand
+  testType: unit
+  tags: [reasoning, action-command]
+- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ReasoningOrchestratorServiceTest
+  testMethod: testReasonEmitsCompletedEvent
+  testType: unit
+  tags: [reasoning, event-emission]
+- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ReasoningOrchestratorServiceTest
+  testMethod: testReasonReturnsResponseOnProviderFailure
+  testType: unit
+  tags: [reasoning, fallback]
+- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ReasoningOrchestratorServiceTest
+  testMethod: testReasonFailsWhenNoProviderAvailable
+  testType: unit
+  tags: [reasoning, no-provider]
+- requirementId: FR-028
+  acceptanceCriteriaId: AC-010.1
+  testClass: ReasoningOrchestratorServiceTest
+  testMethod: testEventTypeMappingToCompletedState
+  testType: unit
+  tags: [reasoning, event-mapping]
