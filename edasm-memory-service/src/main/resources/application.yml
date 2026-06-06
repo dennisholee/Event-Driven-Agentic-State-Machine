@@ -15,6 +15,9 @@ edasm:
   topics:
     names:
       ingress-events: edasm.ingress.events
+    summarization-topic: edasm.memory.summarization
+    reflection-topic: edasm.reflection.requests
+    state-transitions-topic: edasm.state.transitions
   memory:
     working:
       backend: in-memory

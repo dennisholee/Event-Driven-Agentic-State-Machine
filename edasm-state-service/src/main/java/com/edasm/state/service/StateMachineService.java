@@ -2,13 +2,17 @@ package com.edasm.state.service;
 
 import com.edasm.common.exception.InvalidStateTransitionException;
 import com.edasm.common.model.CanonicalEventEnvelope;
+import com.edasm.state.config.EdasmTopicsProperties;
 import com.edasm.state.model.SessionState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -17,6 +21,14 @@ public class StateMachineService {
     private static final Logger log = LoggerFactory.getLogger(StateMachineService.class);
 
     private final Map<String, SessionState> stateStore = new ConcurrentHashMap<>();
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final EdasmTopicsProperties topicsProperties;
+
+    public StateMachineService(KafkaTemplate<String, Object> kafkaTemplate,
+                                EdasmTopicsProperties topicsProperties) {
+        this.kafkaTemplate = kafkaTemplate;
+        this.topicsProperties = topicsProperties;
+    }
 
     private static final Map<String, Set<String>> VALID_TRANSITIONS = Map.ofEntries(
             Map.entry("RECEIVED", Set.of("ROUTED", "FAILED")),
@@ -43,6 +55,7 @@ public class StateMachineService {
                 SessionState newState = new SessionState(sessionId, targetState, 1L);
                 newState.setLastEventId(eventId);
                 log.info("Created session sessionId={} state={} version=1", sessionId, targetState);
+                publishTransitionEvent(sessionId, null, targetState, 0, 1, eventId);
                 return newState;
             }
             if (existing.getStateVersion() != expectedVersion) {
@@ -62,9 +75,52 @@ public class StateMachineService {
             log.info("Transition sessionId={} from={} to={} version={}->{}",
                     sessionId, existing.getCurrentState(), targetState,
                     existing.getStateVersion(), updated.getStateVersion());
+            publishTransitionEvent(sessionId, existing.getCurrentState(), targetState,
+                    existing.getStateVersion(), updated.getStateVersion(), eventId);
             return updated;
         });
         return current;
+    }
+
+    /**
+     * Publish a state transition event to the state-transitions Kafka topic.
+     * Per FR-008: System shall emit state transition events for lifecycle traceability.
+     */
+    private void publishTransitionEvent(String sessionId, String fromState, String toState,
+                                         long fromVersion, long toVersion, String causationEventId) {
+        try {
+            CanonicalEventEnvelope transitionEvent = CanonicalEventEnvelope.builder()
+                    .eventId(UUID.randomUUID().toString())
+                    .eventType("state.transition")
+                    .sessionId(sessionId)
+                    .tenantId("system")
+                    .correlationId(sessionId)
+                    .causationId(causationEventId)
+                    .occurredAt(Instant.now())
+                    .schemaVersion("1.0")
+                    .payload(Map.of(
+                            "fromState", fromState != null ? fromState : "",
+                            "toState", toState,
+                            "fromVersion", fromVersion,
+                            "toVersion", toVersion
+                    ))
+                    .build();
+
+            kafkaTemplate.send(topicsProperties.getStateTransitionsTopic(),
+                            sessionId, transitionEvent)
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            log.error("Failed to publish state transition event sessionId={}: {}",
+                                    sessionId, ex.getMessage());
+                        } else {
+                            log.debug("Published state transition event sessionId={} {}->{}",
+                                    sessionId, fromState, toState);
+                        }
+                    });
+        } catch (Exception e) {
+            log.error("Error publishing state transition event sessionId={}: {}",
+                    sessionId, e.getMessage());
+        }
     }
 
     public SessionState getState(String sessionId) {
