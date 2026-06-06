@@ -1,0 +1,66 @@
+- requirementId: FR-009
+  acceptanceCriteriaId: AC-004.1
+  testClass: WorkingMemoryServiceTest
+  testMethod: shouldStoreAndRetrieveItem
+  testType: unit
+  tags: [memory, working]
+- requirementId: FR-009
+  acceptanceCriteriaId: AC-004.1
+  testClass: WorkingMemoryServiceTest
+  testMethod: shouldListItemsBySession
+  testType: unit
+  tags: [memory, working]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldAppendAndRetrieveRecords
+  testType: unit
+  tags: [memory, episodic]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldAutoIncrementSequenceNumber
+  testType: unit
+  tags: [memory, episodic, append-only]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldQueryByTimeRange
+  testType: unit
+  tags: [memory, episodic, query]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: JdbcEpisodicMemoryServiceIntegrationTest
+  testMethod: shouldPersistAndRetrieveRecords
+  testType: integration
+  tags: [memory, episodic, postgres]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: SemanticMemoryServiceTest
+  testMethod: shouldIndexAndSearchItems
+  testType: unit
+  tags: [memory, semantic]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: SemanticMemoryServiceTest
+  testMethod: shouldFilterByMetadata
+  testType: unit
+  tags: [memory, semantic, filter]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: JdbcSemanticMemoryServiceIntegrationTest
+  testMethod: shouldStoreAndFindBySimilarity
+  testType: integration
+  tags: [memory, semantic, pgvector]
+- requirementId: FR-015
+  acceptanceCriteriaId: AC-006.1
+  testClass: SummarizationService
+  testMethod: onSummarizationRequest
+  testType: unit
+  tags: [memory, summarization]
+- requirementId: FR-016
+  acceptanceCriteriaId: AC-006.2
+  testClass: ReflectionService
+  testMethod: onReflectionRequest
+  testType: unit
+  tags: [memory, reflection]
