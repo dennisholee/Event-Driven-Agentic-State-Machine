@@ -5,16 +5,21 @@ import java.util.Map;
 
 public class CanonicalEventEnvelope {
 
-    private final String eventId;
-    private final String eventType;
-    private final String sessionId;
-    private final String tenantId;
-    private final String correlationId;
-    private final String causationId;
-    private final Instant occurredAt;
-    private final String schemaVersion;
-    private final Object payload;
-    private final Map<String, Object> metadata;
+    private String eventId;
+    private String eventType;
+    private String sessionId;
+    private String tenantId;
+    private String correlationId;
+    private String causationId;
+    private Instant occurredAt;
+    private String schemaVersion;
+    private Object payload;
+    private Map<String, Object> metadata;
+
+    // No-arg constructor for Jackson deserialization
+    public CanonicalEventEnvelope() {
+        this.occurredAt = Instant.now();
+    }
 
     private CanonicalEventEnvelope(Builder builder) {
         this.eventId = builder.eventId;
@@ -32,15 +37,25 @@ public class CanonicalEventEnvelope {
     public static Builder builder() { return new Builder(); }
 
     public String getEventId() { return eventId; }
+    public void setEventId(String eventId) { this.eventId = eventId; }
     public String getEventType() { return eventType; }
+    public void setEventType(String eventType) { this.eventType = eventType; }
     public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
     public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
     public String getCorrelationId() { return correlationId; }
+    public void setCorrelationId(String correlationId) { this.correlationId = correlationId; }
     public String getCausationId() { return causationId; }
+    public void setCausationId(String causationId) { this.causationId = causationId; }
     public Instant getOccurredAt() { return occurredAt; }
+    public void setOccurredAt(Instant occurredAt) { this.occurredAt = occurredAt; }
     public String getSchemaVersion() { return schemaVersion; }
+    public void setSchemaVersion(String schemaVersion) { this.schemaVersion = schemaVersion; }
     public Object getPayload() { return payload; }
+    public void setPayload(Object payload) { this.payload = payload; }
     public Map<String, Object> getMetadata() { return metadata; }
+    public void setMetadata(Map<String, Object> metadata) { this.metadata = metadata; }
 
     public static class Builder {
         private String eventId;

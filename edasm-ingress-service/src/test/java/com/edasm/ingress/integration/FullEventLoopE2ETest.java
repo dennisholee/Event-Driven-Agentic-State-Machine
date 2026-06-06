@@ -64,7 +64,7 @@ class FullEventLoopE2ETest {
     void setUp() throws Exception {
         bootstrapServers = kafka.getBootstrapServers();
 
-        // Create required topics
+        // Create required topics (idempotent — ignore if already exists)
         Properties adminProps = new Properties();
         adminProps.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         try (AdminClient admin = AdminClient.create(adminProps)) {
@@ -75,7 +75,15 @@ class FullEventLoopE2ETest {
                     new NewTopic("edasm.actions.observations", 3, (short) 1),
                     new NewTopic("edasm.dlq", 1, (short) 1)
             );
-            admin.createTopics(topics).all().get(10, TimeUnit.SECONDS);
+            try {
+                admin.createTopics(topics).all().get(10, TimeUnit.SECONDS);
+            } catch (java.util.concurrent.ExecutionException e) {
+                if (e.getCause() instanceof org.apache.kafka.common.errors.TopicExistsException) {
+                    log.info("Topics already exist, continuing");
+                } else {
+                    throw e;
+                }
+            }
         }
 
         webhookAdapter = new WebhookEventAdapter(
@@ -269,11 +277,14 @@ class FullEventLoopE2ETest {
     void testFullEventLoop_SessionOrderingOverMultipleEvents() throws Exception {
         String sessionId = "ordered-session-" + UUID.randomUUID().toString().substring(0, 8);
         int eventCount = 5;
+        java.util.Set<String> publishedEventIds = new java.util.HashSet<>();
 
         // Publish multiple events for the same session
         for (int i = 0; i < eventCount; i++) {
+            String eventId = UUID.randomUUID().toString();
+            publishedEventIds.add(eventId);
             CanonicalEventEnvelope event = CanonicalEventEnvelope.builder()
-                    .eventId(UUID.randomUUID().toString())
+                    .eventId(eventId)
                     .eventType("user.message.received")
                     .sessionId(sessionId)
                     .tenantId("tenant-e2e")
@@ -286,28 +297,36 @@ class FullEventLoopE2ETest {
             produceToTopic("edasm.ingress.events", sessionId, event);
         }
 
-        // Consume all events for this session
+        // Consume events matching our session using fresh consumer group each time
         List<CanonicalEventEnvelope> consumed = new ArrayList<>();
-        for (int i = 0; i < eventCount; i++) {
-            Properties props = new Properties();
-            props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-            props.put(ConsumerConfig.GROUP_ID_CONFIG, "e2e-order-test-" + UUID.randomUUID().toString().substring(0, 8));
-            props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
-            props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class.getName());
-            props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-            props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
-            props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, CanonicalEventEnvelope.class.getName());
+        Properties props = new Properties();
+        String groupId = "e2e-order-" + System.currentTimeMillis();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
+        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class.getName());
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, CanonicalEventEnvelope.class.getName());
 
-            try (KafkaConsumer<String, CanonicalEventEnvelope> consumer = new KafkaConsumer<>(props)) {
-                consumer.subscribe(List.of("edasm.ingress.events"));
-                ConsumerRecords<String, CanonicalEventEnvelope> records = consumer.poll(Duration.ofSeconds(5));
-                records.forEach(record -> consumed.add(record.value()));
-                if (consumed.size() >= eventCount) break;
-            }
+        try (KafkaConsumer<String, CanonicalEventEnvelope> consumer = new KafkaConsumer<>(props)) {
+            consumer.subscribe(List.of("edasm.ingress.events"));
+            await().atMost(Duration.ofSeconds(15)).pollInterval(Duration.ofMillis(200)).until(() -> {
+                ConsumerRecords<String, CanonicalEventEnvelope> records = consumer.poll(Duration.ofSeconds(1));
+                for (var record : records) {
+                    if (sessionId.equals(record.key())) {
+                        if (!consumed.stream().anyMatch(e -> e.getEventId().equals(record.value().getEventId()))) {
+                            consumed.add(record.value());
+                        }
+                    }
+                }
+                return consumed.size() >= eventCount;
+            });
         }
 
-        assertTrue(consumed.size() >= eventCount,
-                "FR-004/AC-002.1: Should consume at least " + eventCount + " events for session, got " + consumed.size());
+        assertEquals(eventCount, consumed.size(),
+                "FR-004/AC-002.1: Should consume exactly " + eventCount + " events for session");
 
         // Verify all events belong to the same session (per-session routing preserved)
         for (CanonicalEventEnvelope event : consumed) {
@@ -334,34 +353,31 @@ class FullEventLoopE2ETest {
 
     private CanonicalEventEnvelope consumeOneFromTopic(String topic, String sessionId,
                                                         String expectedEventId, Duration timeout) {
+        String groupId = "e2e-consumer-" + UUID.randomUUID().toString().substring(0, 8) + "-" + System.currentTimeMillis();
         Properties props = new Properties();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "e2e-consumer-" + UUID.randomUUID().toString().substring(0, 8));
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class.getName());
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
         props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
         props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, CanonicalEventEnvelope.class.getName());
 
         try (KafkaConsumer<String, CanonicalEventEnvelope> consumer = new KafkaConsumer<>(props)) {
             consumer.subscribe(List.of(topic));
+            final CanonicalEventEnvelope[] result = {null};
             await().atMost(timeout).pollInterval(Duration.ofMillis(200)).until(() -> {
-                ConsumerRecords<String, CanonicalEventEnvelope> records = consumer.poll(Duration.ofSeconds(1));
+                ConsumerRecords<String, CanonicalEventEnvelope> records = consumer.poll(Duration.ofMillis(500));
                 for (var record : records) {
                     if (expectedEventId.equals(record.value().getEventId())) {
+                        result[0] = record.value();
                         return true;
                     }
                 }
                 return false;
             });
-
-            // Re-read to get the matched record
-            ConsumerRecords<String, CanonicalEventEnvelope> records = consumer.poll(Duration.ofMillis(500));
-            for (var record : records) {
-                if (expectedEventId.equals(record.value().getEventId())) {
-                    return record.value();
-                }
-            }
+            return result[0];
         } catch (Exception e) {
             log.warn("Timeout waiting for eventId={} on topic={}", expectedEventId, topic);
         }
