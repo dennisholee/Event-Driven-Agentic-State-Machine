@@ -1,0 +1,97 @@
+services:
+  kafka:
+    image: bitnami/kafka:3.7
+    container_name: edasm-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_ENABLE_KRAFT=yes
+      - KAFKA_CFG_PROCESS_ROLES=broker,controller
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_CFG_NODE_ID=1
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    healthcheck:
+      test: ["CMD", "bash", "-c", "kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - edasm-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: edasm-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - edasm-net
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: edasm-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: edasm
+      POSTGRES_USER: edasm
+      POSTGRES_PASSWORD: edasm
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edasm -d edasm"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - edasm-net
+
+  temporal:
+    image: temporalio/server:1.25.2
+    container_name: edasm-temporal
+    ports:
+      - "7233:7233"
+    environment:
+      - DB=postgresql
+      - DB_PORT=5432
+      - POSTGRES_USER=edasm
+      - POSTGRES_PWD=edasm
+      - POSTGRES_SEEDS=postgres
+      - DYNAMIC_CONFIG_FILE_PATH=/etc/temporal/config/dynamic.yaml
+    volumes:
+      - ./temporal-dynamic.yaml:/etc/temporal/config/dynamic.yaml
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "namespace", "list", "--address", "temporal:7233"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - edasm-net
+
+  temporal-ui:
+    image: temporalio/ui:2.29.0
+    container_name: edasm-temporal-ui
+    ports:
+      - "8088:8080"
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    depends_on:
+      temporal:
+        condition: service_healthy
+    networks:
+      - edasm-net
+
+networks:
+  edasm-net:
+    driver: bridge

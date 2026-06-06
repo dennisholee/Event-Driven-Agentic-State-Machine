@@ -1,0 +1,36 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: edasm-memory-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+edasm:
+  topics:
+    names:
+      ingress-events: edasm.ingress.events
+  memory:
+    working:
+      backend: in-memory
+      default-ttl-seconds: 3600
+    episodic:
+      backend: in-memory
+      max-results: 100
+    semantic:
+      backend: in-memory
+      default-topk: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

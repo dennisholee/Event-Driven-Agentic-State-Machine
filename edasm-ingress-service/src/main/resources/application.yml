@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: edasm-ingress-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: canonicalEventEnvelope:com.edasm.common.model.CanonicalEventEnvelope
+
+edasm:
+  topics:
+    auto-create: true
+    names:
+      ingress-events: ingress-events
+      state-transitions: state-transitions
+      action-commands: action-commands
+      action-observations: action-observations
+      dlq: dlq
+      memory.summarization: memory.summarization
+      reflection.requests: reflection.requests

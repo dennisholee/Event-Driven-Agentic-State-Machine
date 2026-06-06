@@ -1,0 +1,22 @@
+# Temporal dynamic configuration for EDASM
+# This file is mounted into the Temporal server container.
+
+# Default namespace for EDASM workflows
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true
+    constraints: {}
+
+# Standard retention for workflow executions
+limit.maxIDLength:
+  - value: 1000
+    constraints: {}
+
+# Enable visibility archiving
+system.enableVisibilityArchival:
+  - value: false
+    constraints: {}
+
+# Standard workflow execution retention in days
+namespaceDefaults.retention:
+  - value: 7
+    constraints: {}

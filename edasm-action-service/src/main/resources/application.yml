@@ -1,0 +1,46 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: edasm-action-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: edasm-action-service
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: |
+          com.edasm.action.model.ActionCommand:com.edasm.action.model.ActionCommand,
+          com.edasm.action.model.ActionResult:com.edasm.action.model.ActionResult
+
+edasm:
+  kafka:
+    create-topics: false
+  topics:
+    action-commands-topic: edasm.actions.commands
+    action-observations-topic: edasm.actions.observations
+    dlq-topic: edasm.dlq
+  temporal:
+    target: localhost:7233
+    namespace: default
+    task-queue: edasm-action-tasks
+    worker-count: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    com.edasm: INFO
+    org.apache.kafka: WARN
+    io.temporal: INFO

@@ -1,0 +1,56 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: edasm-reasoning-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: edasm-reasoning-service
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: |
+          com.edasm.common.model.CanonicalEventEnvelope:com.edasm.common.model.CanonicalEventEnvelope,
+          com.edasm.reasoning.model.ActionIntent:com.edasm.reasoning.model.ActionIntent,
+          com.edasm.reasoning.model.LLMRequest:com.edasm.reasoning.model.LLMRequest,
+          com.edasm.reasoning.model.LLMResponse:com.edasm.reasoning.model.LLMResponse
+
+edasm:
+  kafka:
+    create-topics: false
+  topics:
+    context-events-topic: edasm.context.events
+    reasoning-requests-topic: edasm.reasoning.requests
+    reasoning-responses-topic: edasm.reasoning.responses
+    action-commands-topic: edasm.actions.commands
+    reflection-requests-topic: edasm.reflection.requests
+    dlq-topic: edasm.dlq
+  reasoning:
+    provider:
+      simulated:
+        enabled: true
+        name: simulated
+        priority: 100
+      webhook:
+        url: ""
+        name: webhook-provider
+        priority: 10
+        timeout-ms: 30000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    com.edasm: INFO
+    org.apache.kafka: WARN

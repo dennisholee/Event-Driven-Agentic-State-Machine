@@ -1,0 +1,26 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: edasm-state-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: edasm-state-service
+      auto-offset-reset: earliest
+
+edasm:
+  topics:
+    names:
+      ingress-events: edasm.ingress.events
+      state-transitions: edasm.state.transitions
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}

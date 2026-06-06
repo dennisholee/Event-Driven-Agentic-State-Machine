@@ -1,0 +1,156 @@
+- requirementId: FR-001
+  acceptanceCriteriaId: AC-001.1
+  testClass: IngestControllerTest
+  testMethod: ingestAcceptsValidRequest
+  testType: component
+  tags: [ingress, canonical]
+- requirementId: FR-001
+  acceptanceCriteriaId: AC-001.2
+  testClass: GlobalErrorHandler
+  testMethod: handleValidationException
+  testType: component
+  tags: [ingress, validation]
+- requirementId: FR-002
+  acceptanceCriteriaId: AC-001.1
+  testClass: SlackEventAdapterTest
+  testMethod: shouldTransformSlackMessageEvent
+  testType: unit
+  tags: [ingress, adapter, canonical]
+- requirementId: FR-002
+  acceptanceCriteriaId: AC-001.1
+  testClass: WebhookEventAdapterTest
+  testMethod: shouldTransformWebhookPayload
+  testType: unit
+  tags: [ingress, adapter, canonical]
+- requirementId: FR-003
+  acceptanceCriteriaId: AC-001.1
+  testClass: SlackEventAdapterTest
+  testMethod: shouldIncludeSlackMetadata
+  testType: unit
+  tags: [ingress, adapter, metadata]
+- requirementId: FR-003
+  acceptanceCriteriaId: AC-001.1
+  testClass: WebhookEventAdapterTest
+  testMethod: shouldTransformWebhookPayload
+  testType: unit
+  tags: [ingress, adapter, metadata]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldMaintainMonotonicVersion
+  testType: unit
+  tags: [state, versioning]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldTransitionThroughValidStates
+  testType: unit
+  tags: [state, transition]
+- requirementId: FR-006
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectStaleVersion
+  testType: unit
+  tags: [state, concurrency]
+- requirementId: FR-007
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectInvalidTransition
+  testType: unit
+  tags: [state, validation]
+- requirementId: FR-007
+  acceptanceCriteriaId: AC-003.2
+  testClass: StateMachineServiceTest
+  testMethod: shouldRejectInitialStateOtherThanReceived
+  testType: unit
+  tags: [state, validation]
+- requirementId: FR-008
+  acceptanceCriteriaId: AC-003.1
+  testClass: StateMachineServiceTest
+  testMethod: shouldProcessFullEventFlow
+  testType: unit
+  tags: [state, event-flow]
+- requirementId: FR-009
+  acceptanceCriteriaId: AC-004.1
+  testClass: WorkingMemoryServiceTest
+  testMethod: shouldStoreAndRetrieveItem
+  testType: unit
+  tags: [memory, working]
+- requirementId: FR-009
+  acceptanceCriteriaId: AC-004.1
+  testClass: WorkingMemoryServiceTest
+  testMethod: shouldListItemsBySession
+  testType: unit
+  tags: [memory, working]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldAppendAndRetrieveRecords
+  testType: unit
+  tags: [memory, episodic]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldAutoIncrementSequenceNumber
+  testType: unit
+  tags: [memory, episodic, append-only]
+- requirementId: FR-010
+  acceptanceCriteriaId: AC-004.2
+  testClass: EpisodicMemoryServiceTest
+  testMethod: shouldQueryByTimeRange
+  testType: unit
+  tags: [memory, episodic, query]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: SemanticMemoryServiceTest
+  testMethod: shouldIndexAndSearchItems
+  testType: unit
+  tags: [memory, semantic]
+- requirementId: FR-011
+  acceptanceCriteriaId: AC-004.3
+  testClass: SemanticMemoryServiceTest
+  testMethod: shouldFilterByMetadata
+  testType: unit
+  tags: [memory, semantic, filter]
+- requirementId: FR-012
+  acceptanceCriteriaId: AC-005.1
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldAssembleContextWithinTokenBudget
+  testType: unit
+  tags: [context, budget]
+- requirementId: FR-012
+  acceptanceCriteriaId: AC-005.1
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldNeverExceedTokenBudget
+  testType: unit
+  tags: [context, budget]
+- requirementId: FR-013
+  acceptanceCriteriaId: AC-005.1
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldAssembleContextWithinTokenBudget
+  testType: unit
+  tags: [context, token-budget]
+- requirementId: FR-014
+  acceptanceCriteriaId: AC-005.2
+  testClass: ContextAssemblyServiceTest
+  testMethod: shouldBeDeterministicForSameInput
+  testType: unit
+  tags: [context, deterministic]
+- requirementId: FR-018
+  acceptanceCriteriaId: AC-007.1
+  testClass: ActionExecutionService
+  testMethod: executeAction
+  testType: unit
+  tags: [action, execution]
+- requirementId: FR-028
+  acceptanceCriteriaId: AC-010.1
+  testClass: SlackEventAdapterTest
+  testMethod: shouldTransformSlackMessageEvent
+  testType: unit
+  tags: [adapter, integration]
+- requirementId: FR-028
+  acceptanceCriteriaId: AC-010.1
+  testClass: WebhookEventAdapterTest
+  testMethod: shouldTransformWebhookPayload
+  testType: unit
+  tags: [adapter, integration]
