@@ -1,5 +1,31 @@
+# Build output
 target/
+.build/
+
+# IDE / editor
 .idea/
 .vscode/
 *.iml
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Local development overrides
+docker-compose.override.yml
+*.log
+*.hprof
+heapdump*
+nohup.out
+
+# Local application config (not checked in)
+application-local*.yml
+
+# Scratch / raw work directories
+raw/
+
+# Wiki scratch notes (commit via PR/wiki site, not directly)
+wiki/
