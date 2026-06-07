@@ -1,0 +1,167 @@
+================================================================================
+EDASM POSTGRESQL PERSISTENCE EVIDENCE
+================================================================================
+Date: 2026-06-07T08:53:12+08:00
+Test: Episodic Memory Append/Query via PostgreSQL
+Service: edasm-memory-service (port 8084)
+Profile: docker (edasm.memory.episodic.backend=postgres)
+
+================================================================================
+STEP 1: APPEND EPISODIC MEMORY VIA API (Event 1 of 2)
+================================================================================
+
+REQUEST:
+--------
+POST http://localhost:8084/v1/memory/episodic/test-session-002
+Content-Type: application/json
+
+Body:
+{
+  "eventType": "user.message",
+  "content": "Hello PostgreSQL episodic memory",
+  "metadata": {
+    "source": "e2e-test"
+  }
+}
+
+RESPONSE (201 Created):
+--------
+{
+  "id": "ac6150cb-1d0e-43cc-9156-dcccc0da798e",
+  "sessionId": "test-session-002",
+  "eventType": "user.message",
+  "content": "Hello PostgreSQL episodic memory",
+  "timestamp": "2026-06-07T00:53:12.481458Z",
+  "metadata": {
+    "source": "e2e-test"
+  },
+  "sequenceNumber": 1,
+  "embedding": null,
+  "score": 0.0
+}
+
+SERVICE LOG:
+------------
+INFO c.e.m.service.JdbcEpisodicMemoryService - Appended episodic record to PostgreSQL sessionId=test-session-002 seq=1 type=user.message
+
+================================================================================
+STEP 2: APPEND EPISODIC MEMORY VIA API (Event 2 of 2)
+================================================================================
+
+REQUEST:
+--------
+POST http://localhost:8084/v1/memory/episodic/test-session-002
+Content-Type: application/json
+
+Body:
+{
+  "eventType": "system.response",
+  "content": "Echo: Hello PostgreSQL episodic memory",
+  "metadata": {
+    "source": "e2e-test",
+    "type": "response"
+  }
+}
+
+RESPONSE (201 Created):
+--------
+{
+  "id": "b2594ab3-bd9c-4718-8da2-ebe1d0264f93",
+  "sessionId": "test-session-002",
+  "eventType": "system.response",
+  "content": "Echo: Hello PostgreSQL episodic memory",
+  "timestamp": "2026-06-07T00:53:12.558361Z",
+  "metadata": {
+    "source": "e2e-test",
+    "type": "response"
+  },
+  "sequenceNumber": 2,
+  "embedding": null,
+  "score": 0.0
+}
+
+SERVICE LOG:
+------------
+INFO c.e.m.service.JdbcEpisodicMemoryService - Appended episodic record to PostgreSQL sessionId=test-session-002 seq=2 type=system.response
+
+================================================================================
+STEP 3: RETRIEVE EPISODIC MEMORY VIA API
+================================================================================
+
+REQUEST:
+--------
+GET http://localhost:8084/v1/memory/episodic/test-session-002
+
+RESPONSE (200 OK):
+--------
+[
+  {
+    "id": "ac6150cb-1d0e-43cc-9156-dcccc0da798e",
+    "sessionId": "test-session-002",
+    "eventType": "user.message",
+    "content": "Hello PostgreSQL episodic memory",
+    "timestamp": "2026-06-07T00:53:12.481458Z",
+    "metadata": {
+      "source": "e2e-test"
+    },
+    "sequenceNumber": 1,
+    "embedding": null,
+    "score": 0.0
+  },
+  {
+    "id": "b2594ab3-bd9c-4718-8da2-ebe1d0264f93",
+    "sessionId": "test-session-002",
+    "eventType": "system.response",
+    "content": "Echo: Hello PostgreSQL episodic memory",
+    "timestamp": "2026-06-07T00:53:12.558361Z",
+    "metadata": {
+      "type": "response",
+      "source": "e2e-test"
+    },
+    "sequenceNumber": 2,
+    "embedding": null,
+    "score": 0.0
+  }
+]
+
+================================================================================
+STEP 4: VERIFY DATA PERSISTED IN POSTGRESQL (docker exec)
+================================================================================
+
+COMMAND:
+--------
+docker exec edasm-postgres psql -U edasm -d edasm -c "\dt"
+
+OUTPUT:
+-------
+               List of relations
+ Schema |         Name          | Type  | Owner
+--------+-----------------------+-------+-------
+ public | episodic_memory       | table | edasm
+ public | flyway_schema_history | table | edasm
+ public | semantic_memory       | table | edasm
+(3 rows)
+
+COMMAND:
+--------
+docker exec edasm-postgres psql -U edasm -d edasm -c \
+  "SELECT id, session_id, event_type, LEFT(content, 40) as content, sequence_number \
+   FROM episodic_memory WHERE session_id = 'test-session-002' ORDER BY sequence_number;"
+
+OUTPUT:
+-------
+                  id                  |    session_id    |   event_type    |                content                 | sequence_number
+--------------------------------------+------------------+-----------------+----------------------------------------+-----------------
+ ac6150cb-1d0e-43cc-9156-dcccc0da798e | test-session-002 | user.message    | Hello PostgreSQL episodic memory       |               1
+ b2594ab3-bd9c-4718-8da2-ebe1d0264f93 | test-session-002 | system.response | Echo: Hello PostgreSQL episodic memory |               2
+(2 rows)
+
+================================================================================
+CONCLUSION: POSTGRESQL PERSISTENCE VERIFIED ✅
+================================================================================
+- Episodic memory was appended via the REST API twice for the same session
+- Data was inserted into the `episodic_memory` table with auto-incrementing sequence numbers
+- The API response matches the PostgreSQL stored data exactly
+- Flyway migrations successfully created the schema (episodic_memory, semantic_memory tables)
+- Session querying works correctly -- only records for test-session-002 are returned
+- Sequence numbers are automatically assigned (1, 2) ensuring ordered history

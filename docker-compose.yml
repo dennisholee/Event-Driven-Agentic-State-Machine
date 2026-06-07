@@ -56,16 +56,24 @@ services:
       - edasm-net
 
   temporal:
-    image: temporalio/server:1.25.2
+    image: temporalio/auto-setup:1.26.2
     container_name: edasm-temporal
     ports:
       - "7233:7233"
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=edasm
+      - POSTGRES_PWD=edasm
+      - POSTGRES_SEEDS=postgres
+      - POSTGRES_DB=edasm_temporal
       - TEMPORAL_ADDRESS=temporal:7233
       - BIND_ON_LOCALHOST=false
-      - DB=sqlite
     healthcheck:
-      test: ["CMD-SHELL", "temporal operator namespace list --address temporal:7233 2>/dev/null || exit 1"]
+      test: ["CMD-SHELL", "temporal operator namespace list --address localhost:7233 2>/dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 20

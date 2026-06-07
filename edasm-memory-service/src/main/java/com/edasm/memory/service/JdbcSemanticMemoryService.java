@@ -6,9 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -21,9 +19,9 @@ import java.util.stream.Collectors;
  * JDBC-backed semantic memory service using PostgreSQL + pgvector.
  * Stores embeddings and performs cosine similarity search via pgvector.
  * Per FR-011: maintain semantic memory for long-term retrieval via vector search.
+ *
+ * Bean created by MemoryConfig when edasm.memory.semantic.backend=postgres.
  */
-@Service
-@ConditionalOnProperty(name = "edasm.memory.semantic.backend", havingValue = "postgres", matchIfMissing = false)
 public class JdbcSemanticMemoryService extends SemanticMemoryService {
 
     private static final Logger log = LoggerFactory.getLogger(JdbcSemanticMemoryService.class);

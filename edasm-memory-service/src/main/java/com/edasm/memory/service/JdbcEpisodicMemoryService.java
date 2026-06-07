@@ -5,9 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -21,9 +19,9 @@ import java.util.UUID;
  * JDBC-backed episodic memory service using PostgreSQL.
  * Stores append-only interaction history per session.
  * Per FR-010: persist episodic interaction history (append-only, session-queryable).
+ *
+ * Bean created by MemoryConfig when edasm.memory.episodic.backend=postgres.
  */
-@Service
-@ConditionalOnProperty(name = "edasm.memory.episodic.backend", havingValue = "postgres", matchIfMissing = false)
 public class JdbcEpisodicMemoryService extends EpisodicMemoryService {
 
     private static final Logger log = LoggerFactory.getLogger(JdbcEpisodicMemoryService.class);

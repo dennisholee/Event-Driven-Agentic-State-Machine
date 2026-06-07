@@ -6,9 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.*;
@@ -19,9 +17,9 @@ import java.util.stream.Collectors;
  * Redis-backed working memory implementation.
  * Stores session context as Redis hashes with TTL-based eviction.
  * Per FR-009: maintain working memory for immediate context with TTL and pinned keys.
+ *
+ * Bean created by MemoryConfig when edasm.memory.working.backend=redis.
  */
-@Service
-@ConditionalOnProperty(name = "edasm.memory.working.backend", havingValue = "redis", matchIfMissing = false)
 public class RedisWorkingMemoryService extends WorkingMemoryService {
 
     private static final Logger log = LoggerFactory.getLogger(RedisWorkingMemoryService.class);

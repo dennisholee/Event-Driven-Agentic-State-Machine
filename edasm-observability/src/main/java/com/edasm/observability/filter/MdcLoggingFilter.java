@@ -25,13 +25,13 @@ public class MdcLoggingFilter implements WebFilter {
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
 
-        String traceId = request.getHeaders().getFirst(TRACE_ID_HEADER);
-        if (traceId == null || traceId.isBlank()) {
-            traceId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        }
+        final String traceId = request.getHeaders().getFirst(TRACE_ID_HEADER) != null
+                && !request.getHeaders().getFirst(TRACE_ID_HEADER).isBlank()
+                ? request.getHeaders().getFirst(TRACE_ID_HEADER)
+                : UUID.randomUUID().toString().replace("-", "").substring(0, 16);
 
-        String sessionId = request.getHeaders().getFirst(SESSION_ID_HEADER);
-        String correlationId = request.getHeaders().getFirst(CORRELATION_ID_HEADER);
+        final String sessionId = request.getHeaders().getFirst(SESSION_ID_HEADER);
+        final String correlationId = request.getHeaders().getFirst(CORRELATION_ID_HEADER);
 
         return chain.filter(exchange)
                 .contextWrite(ctx -> {

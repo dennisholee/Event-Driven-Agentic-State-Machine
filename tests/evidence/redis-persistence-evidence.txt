@@ -1,0 +1,105 @@
+================================================================================
+EDASM REDIS PERSISTENCE EVIDENCE
+================================================================================
+Date: 2026-06-07T08:53:07+08:00
+Test: Working Memory Store/Retrieve via Redis
+Service: edasm-memory-service (port 8084)
+Profile: docker (edasm.memory.working.backend=redis)
+
+================================================================================
+STEP 1: STORE WORKING MEMORY VIA API
+================================================================================
+
+REQUEST:
+--------
+POST http://localhost:8084/v1/memory/working/test-session-001
+Content-Type: application/json
+
+Body:
+{
+  "content": "Hello Redis working memory",
+  "metadata": {
+    "source": "e2e-test",
+    "type": "greeting"
+  }
+}
+
+RESPONSE (201 Created):
+--------
+{
+  "id": "57987f8b-68db-425a-84a8-e9d78d07c6cc",
+  "sessionId": "test-session-001",
+  "eventType": null,
+  "content": "Hello Redis working memory",
+  "timestamp": "2026-06-07T00:53:07.441436Z",
+  "metadata": {
+    "source": "e2e-test",
+    "type": "greeting"
+  },
+  "sequenceNumber": 0,
+  "embedding": null,
+  "score": 0.0
+}
+
+SERVICE LOG:
+------------
+INFO c.e.m.service.RedisWorkingMemoryService - Stored working memory in Redis sessionId=test-session-001 itemId=57987f8b-68db-425a-84a8-e9d78d07c6cc ttl=3600s
+
+================================================================================
+STEP 2: RETRIEVE WORKING MEMORY VIA API
+================================================================================
+
+REQUEST:
+--------
+GET http://localhost:8084/v1/memory/working/test-session-001
+
+RESPONSE (200 OK):
+--------
+[
+  {
+    "id": "57987f8b-68db-425a-84a8-e9d78d07c6cc",
+    "sessionId": "test-session-001",
+    "eventType": null,
+    "content": "Hello Redis working memory",
+    "timestamp": "2026-06-07T00:53:07.441436Z",
+    "metadata": {
+      "source": "e2e-test",
+      "type": "greeting"
+    },
+    "sequenceNumber": 0,
+    "embedding": null,
+    "score": 0.0
+  }
+]
+
+================================================================================
+STEP 3: VERIFY DATA PERSISTED IN REDIS (docker exec)
+================================================================================
+
+COMMAND:
+--------
+docker exec edasm-redis redis-cli KEYS 'wm:*'
+
+OUTPUT:
+-------
+wm:sessions
+wm:test-session-001
+
+COMMAND:
+--------
+docker exec edasm-redis redis-cli HGETALL "wm:test-session-001"
+
+OUTPUT:
+-------
+1) "57987f8b-68db-425a-84a8-e9d78d07c6cc"
+2) "{\"id\":\"57987f8b-68db-425a-84a8-e9d78d07c6cc\",\"sessionId\":\"test-session-001\",\"eventType\":null,\"content\":\"Hello Redis working memory\",\"timestamp\":1780793587.441436000,\"metadata\":{\"source\":\"e2e-test\",\"type\":\"greeting\"},\"sequenceNumber\":0,\"embedding\":null,\"score\":0.0}"
+
+================================================================================
+CONCLUSION: REDIS PERSISTENCE VERIFIED ✅
+================================================================================
+- Working memory was stored via the REST API
+- Data was serialized as JSON and persisted in Redis under key "wm:test-session-001"
+- The hash contains the item ID mapped to the full MemoryItem JSON
+- Session index "wm:sessions" tracks all session IDs
+- TTL of 3600s was set for automatic eviction
+- Retrieved data via API matches Redis-stored data exactly
